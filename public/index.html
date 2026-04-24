@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Carcassonne Scoreboard</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="/icons/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+  <link rel="shortcut icon" href="/icons/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="Scoreboard" />
+  <link rel="manifest" href="/icons/site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+  
+  <!-- Open Graph -->
+	<meta property="og:title" content="Carcassonne Scoreboard">
+	<meta property="og:description" content="Marcador digital para contar las puntuaciones del juego de mesa Carcassonne. ¡Incluye carrera de meeples para ver quién empieza la partida!">
+	<meta property="og:image" content="https://cs.doscontrauno.com/images/carcassonne-scoreboard-og.png">
+	<meta property="og:url" content="https://cs.doscontrauno.com">
+	<meta property="og:type" content="website">
+
+</head>
+
+<body>
+  <div class="app-container">
+
+	<!-- Pantalla de selección -->
+	<!-- Add transition property in CSS for fade-in -->
+	<div id="app-root"></div>
+
+	<!-- Pantalla de carrera -->
+	<!-- Add transition property in CSS for fade-in -->
+	<div id="race-screen" class="hidden">
+	  <!-- El overlay de inicio (#race-start) y fin (#race-end) se eliminan. -->
+	  <!-- Sus contenidos se colocan directamente en #race-screen y se gestionan con CSS/JS -->
+
+	  <!-- Botón de PLAY (ahora imagen) -->
+	  <button id="btn-play" class="play-btn"></button>
+
+	  <!-- Contenedor para el mensaje de fin de carrera y botones -->
+	  <!-- Este contenedor estará centrado y se mostrará al final -->
+	  <!-- MODIFICADO: Estructura interna para el nuevo diseño del mockup -->
+	  <div id="race-end-container" class="hidden">
+		<!-- Popup blanco redondeado -->
+		<div class="race-end-popup">
+		  <!-- Círculo del meeple ganador (posicionado absolutamente) -->
+		  <!-- Reusa player-indicator, añade clase popup-meeple para estilos específicos -->
+		  <div id="race-end-meeple" class="player-indicator popup-meeple"></div>
+
+		  <!-- Sección con Confetti y Mensaje (posicionada debajo del meeple) -->
+		  <div class="popup-content-section"> <!-- Renombrado para claridad -->
+			<!-- Confetti Izquierda -->
+			<div class="confetti-left"></div>
+			<!-- Mensaje de ganador -->
+			<div class="end-message"></div>
+			<!-- Confetti Derecha -->
+			<div class="confetti-right"></div>
+		  </div>
+		</div>
+		<!-- Botones circulares debajo del popup -->
+		<div class="race-end-buttons">
+			<!-- Botón Reiniciar Carrera (ahora imagen circular) -->
+			<button id="btn-end-restart" class="circular-btn restart-btn"></button>
+			<!-- Botón Aceptar (ahora imagen circular) -->
+			<button id="btn-end-ok" class="circular-btn ok-btn"></button>
+		</div>
+	  </div>
+
+	  <!-- Cabecera de la pantalla de carrera (Info y Omitir) -->
+	  <div class="screen-header">
+		<button id="btn-info" class="info-btn">Info</button>
+		<button id="btn-skip" class="btn-ok">Omitir</button>
+	  </div>
+
+	  <!-- Línea de meta -->
+	  <div class="finish-line"></div>
+
+	  <!-- Pistas de carrera -->
+	  <div id="race-track"></div>
+
+	</div>
+
+	<!-- Pantalla de marcador -->
+	<!-- Add transition property in CSS for fade-in -->
+	<div id="scoreboard-screen" class="hidden">
+	  <div class="screen-header">
+		<!-- Añadimos clase para poder centrar este span con Flexbox -->
+		<span class="header-title">Puntuación</span>
+		<!-- Nuevo botón "Terminar partida" -->
+		<!-- Se cambia la clase de "info-btn" a "btn-ok" para que use los estilos de botón derecho -->
+		<button id="btn-end-game" class="btn-ok">Terminar partida</button>
+	  </div>
+	  <div id="scoreboard-list"></div>
+	  <!-- El contenido de este footer será llenado por JavaScript con la versión -->
+	  <div class="app-footer"></div>
+	</div>
+
+	<!-- Pantalla de operaciones -->
+	<!-- Add transition property in CSS for fade-in -->
+	<div id="operation-screen" class="hidden">
+		<!-- Fondo oscuro principal ya gestionado -->
+
+	  <div class="screen-header">
+		<button id="btn-op-back" class="info-btn">← Volver</button>
+		<span class="title">Operaciones</span>
+	  </div>
+
+		<!-- Toggle "Volver automáticamente" -->
+	  <div class="op-toggle">
+		  <input type="checkbox" id="toggle-auto-return" checked>
+		<label for="toggle-auto-return">← auto</label>
+	  </div>
+
+		<!-- Área principal de display (Meeple, Score, History) -->
+	  <!-- Eliminamos overflow auto de aquí para ponerlo en el padre si es necesario -->
+		<div class="op-main-display">
+			<!-- Meeple del jugador actual (se añadirá con JS y color) -->
+			<!-- La imagen ya no va aquí, se usa background-image en CSS -->
+			<div id="op-meeple" class="player-indicator op-meeple-display"></div>
+			<!-- Puntuación actual -->
+			<span id="op-current-score">0</span>
+			<!-- Historial de operaciones -->
+			<div id="op-history"></div>
+		</div>
+
+
+		<!-- Sección central de entrada de valor (+, Input, -) -->
+		<div class="op-input-section">
+			<button id="btn-subtract-apply" class="op-round-btn">-</button>
+			<div id="op-input-value" class="op-value-display" inputmode="none">0</div> <!-- Display para el valor tecleado, inputmode none to prevent mobile keyboard -->
+			<button id="btn-add-apply" class="op-round-btn">+</button>
+		</div>
+
+		<!-- Teclado numérico -->
+		<div class="numpad-container">
+			<!-- Numpad grid layout (3x4: 1-9, placeholder, 0, delete) -->
+			<div class="numpad-grid-layout">
+				<button class="num-btn" data-value="1">1</button>
+				<button class="num-btn" data-value="2">2</button>
+				<button class="num-btn" data-value="3">3</button>
+				<button class="num-btn" data-value="4">4</button>
+				<button class="num-btn" data-value="5">5</button>
+				<button class="num-btn" data-value="6">6</button>
+				<button class="num-btn" data-value="7">7</button>
+				<button class="num-btn" data-value="8">8</button>
+				<button class="num-btn" data-value="9">9</button>
+				<div class="numpad-placeholder-bottom-left"></div> <!-- Empty cell bottom-left -->
+				<button class="num-btn" data-value="0">0</button>
+				<button class="num-btn delete-btn" data-value="del">←</button> <!-- Delete button bottom-right -->
+			</div>
+		</div>
+	</div>
+
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script> 
+  <script src="script.js"></script>
+</body>
+</html>
